@@ -61,6 +61,8 @@ export function SeanceTracker(props: {
   const [warmOpen, setWarmOpen] = useState(false);
   const [repos, setRepos] = useState<number | null>(null);
   const [erreur, setErreur] = useState("");
+  /* Exercice dont la raison d'écart manque : on propose les raisons juste sous le message */
+  const [manque, setManque] = useState<number | null>(null);
   const [raisonOuverte, setRaisonOuverte] = useState<number | null>(null);
   const [recordsBattus, setRecordsBattus] = useState<NouveauRecord[] | null>(null);
   const [pending, start] = useTransition();
@@ -135,12 +137,13 @@ export function SeanceTracker(props: {
 
   const enregistrer = () => {
     setErreur("");
+    setManque(null);
     /* Charges du coach : reps obligatoires, et une raison pour tout écart */
     for (let i = 0; i < jour.lignes.length; i++) {
       const l = jour.lignes[i], st = etats[i];
       if (l.imposee === null || !st || st.done === 0) continue;
       const kgFait = parseKg(st.charge);
-      if (kgFait !== l.imposee && !st.ecart) return setErreur(T.plan.raisonManquante(tc(lang, l.n)));
+      if (kgFait !== l.imposee && !st.ecart) { setManque(i); return setErreur(T.plan.raisonManquante(tc(lang, l.n))); }
       if (l.cible && l.rir !== "-" && st.amrap === null) return setErreur(T.plan.repsManquantes(tc(lang, l.n)));
     }
     start(async () => {
@@ -309,7 +312,14 @@ export function SeanceTracker(props: {
         <section className="panel panel-hero section" style={{ textAlign: "center" }}>
           <h2 className="today-title" style={{ fontSize: 30 }}>{T.seance.terminee}</h2>
           <p className="today-sub" style={{ margin: "8px auto 18px", maxWidth: "42ch" }}>{T.seance.bienJoue}</p>
-          {erreur && <p className="form-err" style={{ marginBottom: 12 }}>{erreur}</p>}
+          {erreur && <p className="form-err" style={{ marginBottom: manque !== null ? 6 : 12 }}>{erreur}</p>}
+          {manque !== null && (
+            <div className="chips" style={{ justifyContent: "center", marginBottom: 14 }}>
+              {ECARTS.map((r) => (
+                <button key={r} type="button" className="chip" onClick={() => { maj(manque, { ecart: r }); setManque(null); setErreur(""); }}>{T.plan.raisons[r]}</button>
+              ))}
+            </div>
+          )}
           <button type="button" className="btn btn-primary btn-block" disabled={pending} onClick={enregistrer}>{pending ? T.seance.enregistrement : T.seance.enregistrer}</button>
         </section>
       )}
@@ -318,7 +328,14 @@ export function SeanceTracker(props: {
         <section className="panel section" style={{ textAlign: "center" }}>
           <div className="section-title">{T.seance.partielTitre}</div>
           <p className="meta" style={{ margin: "6px auto 14px", maxWidth: "44ch" }}>{T.seance.partielTexte(faites, total)}</p>
-          {erreur && <p className="form-err" style={{ marginBottom: 12 }}>{erreur}</p>}
+          {erreur && <p className="form-err" style={{ marginBottom: manque !== null ? 6 : 12 }}>{erreur}</p>}
+          {manque !== null && (
+            <div className="chips" style={{ justifyContent: "center", marginBottom: 14 }}>
+              {ECARTS.map((r) => (
+                <button key={r} type="button" className="chip" onClick={() => { maj(manque, { ecart: r }); setManque(null); setErreur(""); }}>{T.plan.raisons[r]}</button>
+              ))}
+            </div>
+          )}
           <button type="button" className="btn btn-ghost btn-block" disabled={pending} onClick={enregistrer}>{pending ? T.seance.enregistrement : T.seance.enregistrerPartiel}</button>
         </section>
       )}
