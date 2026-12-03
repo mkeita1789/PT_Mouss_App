@@ -314,6 +314,15 @@ export function SeanceTracker(props: {
         </section>
       )}
 
+      {!fini && faites > 0 && (
+        <section className="panel section" style={{ textAlign: "center" }}>
+          <div className="section-title">{T.seance.partielTitre}</div>
+          <p className="meta" style={{ margin: "6px auto 14px", maxWidth: "44ch" }}>{T.seance.partielTexte(faites, total)}</p>
+          {erreur && <p className="form-err" style={{ marginBottom: 12 }}>{erreur}</p>}
+          <button type="button" className="btn btn-ghost btn-block" disabled={pending} onClick={enregistrer}>{pending ? T.seance.enregistrement : T.seance.enregistrerPartiel}</button>
+        </section>
+      )}
+
       {recordsBattus && <CelebrationRecords records={recordsBattus} onFin={() => router.push("/suivi")} />}
 
       {repos !== null && (
